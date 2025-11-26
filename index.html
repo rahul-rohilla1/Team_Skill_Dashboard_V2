@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Skill Matrix</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5f5f7 0%, #ffffff 100%);
+            color: #1d1d1f;
+            min-height: 100vh;
+        }
+
+        .page-shell {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* HEADER */
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1d1d1f;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #86868b;
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: #ffffff;
+            border: 1px solid #e5e5e7;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sync-status.synced { color: #34c759; }
+        .sync-status.syncing { color: #ff9500; }
+        .sync-status.error { color: #ff3b30; }
+
+        .sync-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* KPI CARDS */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e5e5e7;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: #d1d1d6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            min-width: 32px;
+        }
+
+        .stat-text {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #86868b;
+            font-weight: 500;
+        }
+
+        .stat-number {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.5px;
+        }
+
+        .last-modified {
+            font-size: 12px;
+            color: #86868b;
+            font-weight: 400;
+        }
+
+        /* CONTROLS */
+        .controls {
+            background: #ffffff;
+            border: 1px solid #e5e5e7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .info-message {
+            font-size: 12px;
+            color: #86868b;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            border-radius: 8px;
+            padding: 4px;
+            background: #f5f5f7;
+            gap: 4px;
+            width: fit-content;
+        }
+
+        .toggle-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #86868b;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-btn:hover {
+            color: #1d1d1f;
+        }
+
+        .toggle-btn.active {
+            background: #ffffff;
+            color: #0071e3;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        /* FILTER ROW */
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .filter-row.hidden-tools .tool-filter,
+        .filter-row.hidden-domain .domain-filter {
+            display: none;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #86868b;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5e5e7;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: #0071e3;
+            box-shadow: 0 0 0 2px rgba(0,113,227,0.1);
+        }
+
+        /* BUTTONS */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 9px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #0071e3;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #0057b8;
+            box-shadow: 0 2px 8px rgba(0,113,227,0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f7;
+            color: #1d1d1f;
+            border: 1px solid #e5e5e7;
+        }
+
+        .btn-secondary:hover {
+            background: #eff0f3;
+            border-color: #d1d1d6;
+        }
+
+        .btn-success {
+            background: #34c759;
+            color: #ffffff;
+        }
+
+        .btn-success:hover {
+            background: #2da94e;
+            box-shadow: 0 2px 8px rgba(52,199,89,0.3);
+        }
+
+        .btn-secondary.highlight {
+            background: #ff6b6b;
+            color: #ffffff;
+            border-color: #ff6b6b;
+        }
+
+        /* SKILL LEGEND – full width, expanded */
+        .legend-shell {
+            background: #f9f9fb;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e5e5e7;
+            margin-top: 20px;
+        }
+
+        .legend-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .skill-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .skill-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .skill-chip .chip-num {
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* Skill Level Colors */
+        .skill-chip.level-0 { background: #f5f5f7; color: #86868b; }
+        .skill-chip.level-1 { background: #ffe4e6; color: #ff3b30; }
+        .skill-chip.level-2 { background: #ffe8cc; color: #ff9500; }
+        .skill-chip.level-3 { background: #fff5cc; color: #f59e0b; }
+        .skill-chip.level-4 { background: #e8f9f1; color: #34c759; }
+        .skill-chip.level-5 { background: #d1f5ff; color: #0071e3; }
+
+        /* COLLABORATION & SYNC STATUS */
+        .collaboration-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #6e6e73;
+        }
+
+        #syncStatus {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        #syncStatus.synced::before {
+            content: '✓';
+            color: #34c759;
+            font-weight: bold;
+        }
+
+        #syncStatus.syncing::before {
+            content: '⟳';
+            color: #ff9500;
+            font-weight: bold;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* TOAST NOTIFICATIONS */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #ffffff;
+            padding: 14px 16px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 4px solid #34c759;
+        }
+
+        .toast.error {
+            border-left: 4px solid #c62828;
+        }
+
+        .toast.info {
+            border-left: 4px solid #0071e3;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* BULK SELECT CHECKBOX */
+        .bulk-select-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* LEVEL COLORS */
+        .level-0 { background: #f5f5f5; color: #8e8e93; }
+        .level-1 { background: #ffebee; color: #c62828; }
+        .level-2 { background: #fff3e0; color: #e65100; }
+        .level-3 { background: #fff9c4; color: #f57f17; }
+        .level-4 { background: #e8f5e9; color: #2e7d32; }
+        .level-5 { background: #c8e6c9; color: #1b5e20; }
+
+        /* TABLE WRAPPER */
+        .table-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow: auto;
+            max-height: 70vh;
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            table-layout: auto;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #ffffff;
+        }
+
+        .header-level-1 {
+            background: #0b84ff;
+            color: #ffffff;
+            text-align: center;
+            padding: 10px 8px;
+            border: 1px solid #0b6ad1;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            z-index: 10;
+        }
+
+        .header-level-2 {
+            background: #eef3ff;
+            color: #1d1d1f;
+            text-align: center;
+            padding: 8px 6px;
+            border: 1px solid #d4ddff;
+            font-size: 11px;
+            z-index: 10;
+        }
+
+        .header-level-3 {
+            background: #f9fafb;
+            padding: 7px 6px;
+            border: 1px solid #e4e4ea;
+            white-space: nowrap;
+            cursor: pointer;
+            font-size: 11px;
+            z-index: 10;
+        }
+
+        .header-basic {
+            background: #f9fafb;
+            padding: 8px 6px;
+            border: 1px solid #e5e5e7;
+            border-bottom: 2px solid #d5d5da;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #1d1d1f;
+        }
+
+        td {
+            padding: 8px 6px;
+            border: 1px solid #f0f0f3;
+            text-align: center;
+            background: #ffffff;
+        }
+
+        tbody tr:hover td {
+            background: #f5f5f7;
+        }
+
+        /* STICKY COLUMNS (first 3 + last) */
+        .sticky-col {
+            position: sticky;
+            background: #ffffff;
+            z-index: 40;
+            box-shadow: 3px 0 8px rgba(0,0,0,0.05);
+        }
+
+        th.sticky-col-1, td.sticky-col-1 { 
+            left: 0; 
+            box-shadow: 3px 0 8px rgba(0,0,0,0.05);
+            border-right: 2px solid #e5e5e7;
+        }
+        th.sticky-col-2, td.sticky-col-2 { 
+            left: 70px;
+            box-shadow: 3px 0 8px rgba(0,0,0,0.05);
+        }
+        th.sticky-col-3, td.sticky-col-3 { 
+            left: 130px;
+            box-shadow: 3px 0 8px rgba(0,0,0,0.05);
+            border-right: 2px solid #e5e5e7;
+        }
+
+        th.sticky-col-last, td.sticky-col-last {
+            right: 0;
+            position: sticky;
+            box-shadow: -3px 0 8px rgba(0,0,0,0.05);
+        }
+
+        thead th.sticky-col-1,
+        thead th.sticky-col-2,
+        thead th.sticky-col-3,
+        thead th.sticky-col-last {
+            background: #ffffff;
+            z-index: 50; /* above blue band */
+            box-shadow: 3px 0 8px rgba(0,0,0,0.05);
+        }
+
+        /* Prevent scrollable content from showing behind sticky columns */
+        td:not(.sticky-col) {
+            z-index: 1;
+        }
+
+        /* SKILL LEVEL CELLS */
+        .skill-level {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 8px;
+            min-width: 45px;
+            min-height: 34px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            user-select: none;
+        }
+
+        .skill-level:hover {
+            transform: scale(1.08);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        .skill-level select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            color: inherit;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 10px;
+        }
+
+        .status-Billable,
+        .status-Active { background: #e8f5e9; color: #2e7d32; }
+        .status-Maternity,
+        .status-Developmental { background: #fff3e0; color: #e65100; }
+        .status-Resigned { background: #ffebee; color: #c62828; }
+        .status-Shadow,
+        .status-OPAS,
+        .status-Futurebillable { background: #e3f2fd; color: #1976d2; }
+
+        .export-section {
+            padding: 10px 16px;
+            background: #f9fafb;
+            font-size: 11px;
+            color: #6e6e73;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .action-cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Minimal action icons */
+        .icon-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            border: 1px solid #e5e5ea;
+            background: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #3a3a3c;
+        }
+
+        .icon-btn:hover {
+            background: #e5e5ea;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+
+        .icon-edit {
+            color: #0071e3;
+        }
+
+        .icon-delete { color: #c62828; }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.45);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            margin: 5% auto;
+            padding: 24px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 620px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .form-group { margin-bottom: 12px; }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <!-- HEADER + KPI -->
+    <div class="header">
+        <div class="header-top">
+            <div>
+                <h1>Team Skill Matrix</h1>
+                <p>Monitor expertise, manage allocations, and visualize team capabilities.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                <span id="lastModified" class="last-modified">Last Modified: Loading…</span>
+                <span id="unsavedIndicator" style="font-size: 11px; color: #ff9500; font-weight: 600; display: none;">⚠️ Unsaved Changes</span>
+                <div class="collaboration-indicator">
+                    <span id="syncStatus" class="synced">Synced</span>
+                    <span id="lastSyncTime" style="font-size: 11px; color: #999;"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-text">
+                    <span class="stat-label">TOTAL MEMBERS</span>
+                    <span class="stat-number" id="totalCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-text">
+                    <span class="stat-label">BILLABLE</span>
+                    <span class="stat-number" id="activeCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-text">
+                    <span class="stat-label">CLIENT ROLES</span>
+                    <span class="stat-number" id="clientRoleCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🆕</div>
+                <div class="stat-text">
+                    <span class="stat-label">NEW JOINEES</span>
+                    <span class="stat-number" id="newJoineeCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚪</div>
+                <div class="stat-text">
+                    <span class="stat-label">RESIGNED</span>
+                    <span class="stat-number" id="resignedCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+        <div class="controls-wrapper">
+            <div>
+                <!-- BUTTONS -->
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="openAddModal()">➕ Add Member</button>
+                    <button class="btn btn-secondary" onclick="openBulkAddModal()">➕➕ Bulk Add</button>
+                    <button class="btn btn-secondary" onclick="downloadBulkTemplate()" title="Download CSV template for bulk upload">📋 Download Template</button>
+                    <button class="btn btn-secondary" onclick="resetFilters()">� Reset</button>
+                    <button class="btn btn-primary" onclick="saveAllChanges()">💾 Save Changes</button>
+                    <button id="manualRefreshBtn" class="btn btn-secondary" onclick="manualRefresh()" title="Refresh with latest data">🔄 Refresh Data</button>
+                    <button class="btn btn-secondary" onclick="exportToCSV()">📥 Export CSV</button>
+                </div>
+
+                <!-- FILTERS -->
+                <div class="filter-row" id="filterRow">
+                    <div>
+                        <label>🔍 Search</label>
+                        <input type="text" id="searchInput" placeholder="Name or ID...">
+                    </div>
+                    <div>
+                        <label>📍 Status</label>
+                        <select id="statusFilter"><option value="">All</option></select>
+                    </div>
+                    <div>
+                        <label>📊 Role</label>
+                        <select id="roleFilter"><option value="">All</option></select>
+                    </div>
+                    <div>
+                        <label>👤 Manager</label>
+                        <select id="managerFilter"><option value="">All</option></select>
+                    </div>
+                    <div class="domain-filter">
+                        <label>📂 Domain (Skill &gt; 0)</label>
+                        <select id="domainSkillFilter">
+                            <option value="">All Domain Skills</option>
+                        </select>
+                    </div>
+                    <div class="tool-filter">
+                        <label>🛠️ Tool (Skill &gt; 0)</label>
+                        <select id="toolSkillFilter">
+                            <option value="">All Tools</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- SKILL LEGEND (INLINE) -->
+                <div class="legend-shell">
+                    <div class="legend-title">SKILL LEVELS</div>
+                    <div class="skill-legend">
+                        <span class="skill-chip level-0" title="0 – Not Aware - No knowledge of this skill">
+                            <span class="chip-num">0</span> Not Aware
+                        </span>
+                        <span class="skill-chip level-1" title="1 – Trained - Completed training or certification">
+                            <span class="chip-num">1</span> Trained
+                        </span>
+                        <span class="skill-chip level-2" title="2 – POC - Hands-on experience with proof of concept">
+                            <span class="chip-num">2</span> POC Experience
+                        </span>
+                        <span class="skill-chip level-3" title="3 – Project - Worked on complete production projects">
+                            <span class="chip-num">3</span> Project Delivery
+                        </span>
+                        <span class="skill-chip level-4" title="4 – Solo - Can independently handle projects">
+                            <span class="chip-num">4</span> Independent Expert
+                        </span>
+                        <span class="skill-chip level-5" title="5 – Expert - Mentors others, solves complex problems">
+                            <span class="chip-num">5</span> Master Expert
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TIP MESSAGE - JUST ABOVE TABLE -->
+    <div style="margin-bottom: 16px; padding: 12px 16px; background: #fffbf0; border-left: 4px solid #ff9500; border-radius: 8px; font-size: 13px; color: #8b5a00; margin-left: 16px; margin-right: 16px;">
+        💡 <strong>Tip:</strong> Click any skill number (0–5) to edit inline.
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table id="skillTable">
+                <thead>
+                <tr id="headerRow1">
+                    <th rowspan="3" class="header-basic sticky-col sticky-col-1">S.No</th>
+                    <th rowspan="3" class="header-basic sticky-col sticky-col-2">ID</th>
+                    <th rowspan="3" class="header-basic sticky-col sticky-col-3">Name</th>
+                    <th rowspan="3" class="header-basic">Status</th>
+                    <th rowspan="3" class="header-basic">Alignment</th>
+                    <th rowspan="3" class="header-basic">Manager</th>
+                    <th rowspan="3" class="header-basic">Role</th>
+                    <th rowspan="3" class="header-basic">Client</th>
+                    <th colspan="15" class="header-level-1 domain-col">DOMAIN EXPERTISE</th>
+                    <th colspan="18" class="header-level-1 tools-col">TOOLS &amp; TECHNOLOGIES</th>
+                    <th rowspan="3" class="header-basic">Actions</th>
+                </tr>
+                <tr id="headerRow2">
+                    <th colspan="15" class="header-level-2 domain-col">Core Domain Skills</th>
+                    <th colspan="4" class="header-level-2 tools-col">Data Viz</th>
+                    <th colspan="5" class="header-level-2 tools-col">Programming</th>
+                    <th colspan="7" class="header-level-2 tools-col">Data Mgmt</th>
+                    <th colspan="2" class="header-level-2 tools-col">Cloud</th>
+                </tr>
+                <tr id="headerRow3">
+                    <th class="header-level-3 sortable domain-col" data-column="marketAccess">Market Access</th>
+                    <th class="header-level-3 sortable domain-col" data-column="pricingAnalytics">Pricing</th>
+                    <th class="header-level-3 sortable domain-col" data-column="salesForce">SFE</th>
+                    <th class="header-level-3 sortable domain-col" data-column="incentiveComp">IC</th>
+                    <th class="header-level-3 sortable domain-col" data-column="patientData">Patient Data</th>
+                    <th class="header-level-3 sortable domain-col" data-column="forecasting">Forecasting</th>
+                    <th class="header-level-3 sortable domain-col" data-column="pharmaAnalytics">Pharma</th>
+                    <th class="header-level-3 sortable domain-col" data-column="marketingAnalytics">Marketing</th>
+                    <th class="header-level-3 sortable domain-col" data-column="supplyChain">Supply Chain</th>
+                    <th class="header-level-3 sortable domain-col" data-column="fpna">FP&amp;A</th>
+                    <th class="header-level-3 sortable domain-col" data-column="targeting">Targeting</th>
+                    <th class="header-level-3 sortable domain-col" data-column="dataEngineering">Data Eng</th>
+                    <th class="header-level-3 sortable domain-col" data-column="etl">ETL</th>
+                    <th class="header-level-3 sortable domain-col" data-column="advancedAnalytics">Adv Analytics</th>
+                    <th class="header-level-3 sortable domain-col" data-column="dataScience">Data Sci</th>
+
+                    <th class="header-level-3 sortable tools-col" data-column="excelVBA">Excel/VBA</th>
+                    <th class="header-level-3 sortable tools-col" data-column="tableau">Tableau</th>
+                    <th class="header-level-3 sortable tools-col" data-column="powerBI">Power BI</th>
+                    <th class="header-level-3 sortable tools-col" data-column="ssrs">SSRS</th>
+                    <th class="header-level-3 sortable tools-col" data-column="sql">SQL</th>
+                    <th class="header-level-3 sortable tools-col" data-column="python">Python</th>
+                    <th class="header-level-3 sortable tools-col" data-column="sas">SAS</th>
+                    <th class="header-level-3 sortable tools-col" data-column="r">R</th>
+                    <th class="header-level-3 sortable tools-col" data-column="powerQuery">P.Query</th>
+                    <th class="header-level-3 sortable tools-col" data-column="apacheAirflow">Airflow</th>
+                    <th class="header-level-3 sortable tools-col" data-column="ssis">SSIS</th>
+                    <th class="header-level-3 sortable tools-col" data-column="awsGlue">Glue</th>
+                    <th class="header-level-3 sortable tools-col" data-column="adf">ADF</th>
+                    <th class="header-level-3 sortable tools-col" data-column="alteryx">Alteryx</th>
+                    <th class="header-level-3 sortable tools-col" data-column="knime">KNIME</th>
+                    <th class="header-level-3 sortable tools-col" data-column="talend">Talend</th>
+                    <th class="header-level-3 sortable tools-col" data-column="databricks">Databricks</th>
+                    <th class="header-level-3 tools-col">Cloud</th>
+                </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        <div class="export-section">
+            <div>Showing <strong id="showingCount">0</strong> of <strong id="totalRecords">0</strong> records</div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✏️ Edit Employee Details</h2>
+            <span class="close" onclick="closeEditModal()">&times;</span>
+        </div>
+
+        <div class="form-group">
+            <label for="editName">Full Name</label>
+            <input type="text" id="editName" placeholder="Enter full name">
+        </div>
+
+        <div class="filter-row" style="margin-top:0;">
+            <div class="form-group">
+                <label for="editId">Employee ID</label>
+                <input type="number" id="editId" placeholder="ID">
+            </div>
+            <div class="form-group">
+                <label for="editClientRole">Client Role?</label>
+                <select id="editClientRole">
+                    <option value="Y">Yes</option>
+                    <option value="N">No</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="editStatus">Status</label>
+            <select id="editStatus">
+                <option value="Billable">Billable</option>
+                <option value="Active">Active</option>
+                <option value="Shadow">Shadow</option>
+                <option value="Maternity">Maternity</option>
+                <option value="Resigned">Resigned</option>
+                <option value="OPAS">OPAS</option>
+                <option value="Developmental">Developmental</option>
+                <option value="Future billable">Future billable</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="editNewJoinee">New Joinee? (Used for KPI)</label>
+            <select id="editNewJoinee">
+                <option value="N">No</option>
+                <option value="Y">Yes</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="editAlignment">Alignment</label>
+            <select id="editAlignment"></select>
+        </div>
+
+        <div class="form-group">
+            <label for="editManager">Reporting Manager</label>
+            <select id="editManager"></select>
+        </div>
+
+        <div class="form-group">
+            <label for="editRole">Role</label>
+            <select id="editRole"></select>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveEditChanges()">💾 Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxW_3-qr7J-aTam5kyOzcG4CgAB7J1MlnaI3TtKYDOi6InPwWCiK75fYi_tGmAQb0JK/exec";
+
+    let teamData = [];
+    let filteredData = [];
+    let selectedRows = new Set();
+    let autoSyncInterval = null;
+
+    const domainSkills = ['marketAccess', 'pricingAnalytics', 'salesForce', 'incentiveComp', 'patientData', 'forecasting', 'pharmaAnalytics', 'marketingAnalytics', 'supplyChain', 'fpna', 'targeting', 'dataEngineering', 'etl', 'advancedAnalytics', 'dataScience'];
+    const toolSkills   = ['excelVBA', 'tableau', 'powerBI', 'ssrs', 'sql', 'python', 'sas', 'r', 'powerQuery', 'apacheAirflow', 'ssis', 'awsGlue', 'adf', 'alteryx', 'knime', 'talend', 'databricks'];
+
+    const skillLabels = {
+        marketAccess: 'Market Access', pricingAnalytics:'Pricing', salesForce:'SFE', incentiveComp:'IC',
+        patientData:'Patient Data', forecasting:'Forecasting', pharmaAnalytics:'Pharma', marketingAnalytics:'Marketing',
+        supplyChain:'Supply Chain', fpna:'FP&A', targeting:'Targeting', dataEngineering:'Data Eng', etl:'ETL',
+        advancedAnalytics:'Advanced', dataScience:'Data Sci', excelVBA:'Excel', tableau:'Tableau',
+        powerBI:'Power BI', ssrs:'SSRS', sql:'SQL', python:'Python', sas:'SAS', r:'R', powerQuery:'Power Query',
+        apacheAirflow:'Airflow', ssis:'SSIS', awsGlue:'AWS Glue', adf:'ADF', alteryx:'Alteryx',
+        knime:'KNIME', talend:'Talend', databricks:'Databricks'
+    };
+
+    const skillLevelDescriptions = {
+        0: "Not aware",
+        1: "Trained",
+        2: "At least worked on a POC",
+        3: "Worked on a complete project",
+        4: "Independently handled project",
+        5: "Guides others and solves doubts"
+    };
+
+    let sortColumn = null;
+    let sortDirection = 'asc';
+    let currentEditingId = null;
+    let currentView = 'all';
+    let isAddingNew = false;
+    
+    // ============ TIER 2: CONFLICT DETECTION SYSTEM ============
+    let localChecksum = null;
+    let serverChecksum = null;
+    let hasUnsavedChanges = false;
+    let lastSavedTime = null;
+
+    function calculateChecksum(data) {
+        // Simple checksum for data integrity
+        const str = JSON.stringify(data);
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            const char = str.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash;
+        }
+        return hash.toString(36);
+    }
+
+    function detectConflicts() {
+        // Check if server data has changed since last load
+        if (!localChecksum || !serverChecksum) {
+            return Promise.resolve({ hasConflict: false, message: '' });
+        }
+        
+        if (serverChecksum !== localChecksum) {
+            return Promise.resolve({
+                hasConflict: true,
+                message: "Data changed on server by another user"
+            });
+        }
+        
+        return Promise.resolve({ hasConflict: false, message: '' });
+    }
+
+    function showConflictModal(conflictInfo) {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.style.display = 'block';
+        modal.style.zIndex = '1000';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 520px; border: 2px solid #ff9500; margin-top: 100px;">
+                <div class="modal-header" style="border-bottom: 2px solid #ff9500; background: #fff5e6;">
+                    <h2 style="color: #ff9500;">⚠️ Data Conflict Detected</h2>
+                    <span class="close" onclick="this.closest('.modal').remove()">&times;</span>
+                </div>
+                <div style="padding: 20px; line-height: 1.7; color: #1d1d1f;">
+                    <p style="margin-bottom: 12px;"><strong>${conflictInfo.message}</strong></p>
+                    <p style="color: #666; font-size: 13px; margin-bottom: 16px;">
+                        Another team member modified the data while you were working. 
+                        You have unsaved changes in your session.
+                    </p>
+                    <p style="background: #f5f5f7; padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 16px;">
+                        💡 <strong>Choose an action:</strong><br>
+                        <strong>Load Latest:</strong> Discard your changes and see what changed<br>
+                        <strong>Save Anyway:</strong> Override their changes with yours
+                    </p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="this.closest('.modal').remove(); loadLatestData();">
+                        🔄 Load Latest Data
+                    </button>
+                    <button class="btn btn-primary" onclick="this.closest('.modal').remove(); proceedWithSave();">
+                        💾 Save Anyway (Override)
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    function loadLatestData() {
+        showToast('⏳ Loading latest data from server...', 'info');
+        
+        fetch(WEB_APP_URL)
+            .then(r => r.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    teamData = data;
+                    teamData.forEach(p => {
+                        domainSkills.forEach(s => p[s] = parseInt(p[s]) || 0);
+                        toolSkills.forEach(s => p[s] = parseInt(p[s]) || 0);
+                    });
+                    
+                    localChecksum = calculateChecksum(teamData);
+                    serverChecksum = localChecksum;
+                    hasUnsavedChanges = false;
+                    updateUnsavedIndicator();
+                    
+                    applyFilters();
+                    updateStats();
+                    renderTable();
+                    updateSyncStatus('synced');
+                    showToast('✅ Latest data loaded. Your unsaved changes were discarded.', 'info');
+                }
+            })
+            .catch(err => {
+                console.error('Failed to load latest data:', err);
+                showToast('❌ Failed to load latest data', 'error');
+            });
+    }
+
+    function proceedWithSave() {
+        showToast('⏳ Saving your changes (overriding server data)...', 'info');
+        saveAllChangesForced();
+    }
+
+    function saveAllChangesForced() {
+        const btn = document.querySelector('button[onclick="saveAllChanges()"]');
+        const originalText = btn?.textContent || "💾 Save Changes";
+        if (btn) {
+            btn.textContent = "⏳ Saving...";
+            btn.disabled = true;
+        }
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            body: JSON.stringify(teamData),
+            headers: { "Content-Type": "text/plain" }
+        })
+        .then(r => r.json())
+        .then(result => {
+            if (result.status === "success" || result === "success") {
+                localChecksum = calculateChecksum(teamData);
+                serverChecksum = localChecksum;
+                hasUnsavedChanges = false;
+                lastSavedTime = new Date().toISOString();
+                updateUnsavedIndicator();
+                showToast('✅ All changes saved successfully', 'success');
+                updateLastModified();
+                updateSyncStatus('synced');
+            } else {
+                throw new Error(result.message || "Unknown error");
+            }
+        })
+        .catch(error => {
+            console.error('Save error:', error);
+            showToast('❌ Failed to save: ' + error.message, 'error');
+        })
+        .finally(() => {
+            if (btn) {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        });
+    }
+
+    function updateUnsavedIndicator() {
+        const indicator = document.getElementById('unsavedIndicator');
+        if (indicator) {
+            if (hasUnsavedChanges) {
+                indicator.style.display = 'block';
+                indicator.innerHTML = '⚠️ Unsaved Changes';
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
+    }
+
+    // ============ TOAST NOTIFICATION SYSTEM ============
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // ============ AUTO-SYNC SYSTEM ============
+        function startAutoSync() {
+            if (autoSyncInterval) clearInterval(autoSyncInterval);
+        
+            autoSyncInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(WEB_APP_URL);
+                    if (!response.ok) return;
+                
+                    const newData = await response.json();
+                
+                    if (Array.isArray(newData)) {
+                        if (JSON.stringify(newData) !== JSON.stringify(teamData)) {
+                            hasUnreadUpdates = true;
+                            updateSyncStatus('update-available');
+                        
+                            const refreshBtn = document.getElementById('manualRefreshBtn');
+                            if (refreshBtn) {
+                                refreshBtn.classList.add('highlight');
+                                refreshBtn.textContent = '� New data available';
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Background sync error:', error);
+                }
+            }, 30000); // Check every 30 seconds
+        }
+
+        function updateSyncStatus(status) {
+            const syncEl = document.getElementById('syncStatusEl');
+            if (!syncEl) return;
+        
+            syncEl.className = 'sync-status ' + status;
+            if (status === 'syncing') {
+                syncEl.innerHTML = '<span class="sync-dot"></span><span>Syncing...</span>';
+            } else if (status === 'synced') {
+                syncEl.innerHTML = '<span class="sync-dot"></span><span>Synced</span>';
+            } else if (status === 'update-available') {
+                syncEl.innerHTML = '<span class="sync-dot"></span><span>New data available</span>';
+            } else if (status === 'error') {
+                syncEl.innerHTML = '<span class="sync-dot"></span><span>Sync error</span>';
+            }
+        }
+
+        function manualRefresh() {
+            if (hasUnreadUpdates) {
+                updateSyncStatus('syncing');
+            
+                fetch(WEB_APP_URL).then(r => r.json()).then(newData => {
+                    if (Array.isArray(newData)) {
+                        teamData = newData;
+                        teamData.forEach(p => {
+                            domainSkills.forEach(s => p[s] = parseInt(p[s]) || 0);
+                            toolSkills.forEach(s => p[s] = parseInt(p[s]) || 0);
+                        });
+                    
+                        applyFilters();
+                        updateStats();
+                        hasUnreadUpdates = false;
+                    
+                        const refreshBtn = document.getElementById('manualRefreshBtn');
+                        if (refreshBtn) {
+                            refreshBtn.classList.remove('highlight');
+                            refreshBtn.textContent = '🔄 Refresh Data';
+                        }
+                    
+                        updateSyncStatus('synced');
+                        showToast('✓ Data refreshed with latest changes', 'success');
+                    }
+                }).catch(err => {
+                    updateSyncStatus('error');
+                    showToast('❌ Failed to refresh data', 'error');
+                });
+            }
+        }
+
+    // ============ EXPORT TO CSV ============
+    function exportToCSV() {
+        const headers = ['SNO', 'Employee ID', 'Name', 'Status', 'Role', 'Manager', 
+                         ...domainSkills.map(s => skillLabels[s]),
+                         ...toolSkills.map(s => skillLabels[s])];
+        
+        let csv = headers.map(h => `"${h}"`).join(',') + '\n';
+        
+        filteredData.forEach((person, idx) => {
+            const row = [
+                idx + 1,
+                person.id,
+                person.name,
+                person.status,
+                person.role,
+                person.manager,
+                ...domainSkills.map(s => person[s] || 0),
+                ...toolSkills.map(s => person[s] || 0)
+            ];
+            csv += row.map(cell => `"${cell}"`).join(',') + '\n';
+        });
+        
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `team-skills-${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('✅ CSV exported successfully', 'success');
+    }
+
+    function downloadBulkTemplate() {
+        const headers = ['ID', 'Name', 'Status', 'Role', 'Manager', 'Alignment'];
+        const exampleRows = [
+            ['EMP001', 'John Doe', 'Billable', 'Developer', 'Sarah Smith', 'TBD'],
+            ['EMP002', 'Jane Smith', 'Billable', 'Designer', 'Sarah Smith', 'TBD'],
+            ['EMP003', 'Mike Johnson', 'Billable', 'Analyst', 'David Brown', 'TBD']
+        ];
+        
+        let csv = headers.map(h => `"${h}"`).join(',') + '\n';
+        exampleRows.forEach(row => {
+            csv += row.map(cell => `"${cell}"`).join(',') + '\n';
+        });
+        
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'bulk-add-template.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('✅ Template downloaded - format: ID,Name,Status,Role,Manager,Alignment', 'success');
+    }
+
+    // ============ BULK UPDATE SKILLS ============
+    function toggleSelectAll(checkbox) {
+        const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+        checkboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+            const row = cb.closest('tr');
+            if (checkbox.checked) {
+                selectedRows.add(row.cells[2].textContent); // Employee ID
+                row.style.backgroundColor = '#f0f0f3';
+            } else {
+                selectedRows.delete(row.cells[2].textContent);
+                row.style.backgroundColor = '';
+            }
+        });
+    }
+
+
+    function toggleRowSelection(checkbox) {
+        const empId = checkbox.dataset.empId;
+        const row = checkbox.closest('tr');
+        
+        if (checkbox.checked) {
+            selectedRows.add(empId);
+            row.style.backgroundColor = '#f0f0f3';
+        } else {
+            selectedRows.delete(empId);
+            row.style.backgroundColor = '';
+        }
+    }
+
+    // ============ INITIALIZATION ============
+    async function init() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '<tr><td colspan="50" style="text-align:center;padding:20px;">⏳ Loading data...</td></tr>';
+
+        try {
+            const response = await fetch(WEB_APP_URL);
+            if (!response.ok) throw new Error('Failed to fetch data');
+        
+            const data = await response.json();
+
+            if (Array.isArray(data)) {
+                teamData = data;
+                teamData.forEach(p => {
+                    domainSkills.forEach(s => p[s] = parseInt(p[s]) || 0);
+                    toolSkills.forEach(s => p[s] = parseInt(p[s]) || 0);
+                });
+                
+                // Tier 2: Calculate initial checksum for conflict detection
+                localChecksum = calculateChecksum(teamData);
+                serverChecksum = localChecksum;
+                hasUnsavedChanges = false;
+                lastSavedTime = new Date().toISOString();
+            }
+
+            filteredData = [...teamData];
+            populateFilters();
+            renderTable();
+            updateStats();
+            attachEventListeners();
+            setInitialLastModifiedFromData();
+            updateUnsavedIndicator();
+            startAutoSync();
+            updateSyncStatus('synced');
+            showToast('✅ Data loaded successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            tbody.innerHTML = `<tr><td colspan="50" style="text-align:center;color:red;padding:20px;">
+                ❌ Error loading data: ${error.message}</td></tr>`;
+            showToast('❌ Failed to load data', 'error');
+        }
+    }
+
+    function attachEventListeners() {
+        document.querySelectorAll('.sortable')
+            .forEach(th => th.addEventListener('click', () => sortTable(th.dataset.column)));
+
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        ['statusFilter','roleFilter','managerFilter','domainSkillFilter','toolSkillFilter'].forEach(id => {
+            document.getElementById(id).addEventListener('change', applyFilters);
+        });
+
+        window.onclick = function(e) {
+            if(e.target === document.getElementById('editModal')) closeEditModal();
+        };
+
+        window.addEventListener('resize', updateStickyColumns);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                saveAllChanges();
+            }
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+    }
+
+    async function saveAllChanges() {
+        // Tier 2: Check for conflicts before saving
+        const conflict = await detectConflicts();
+        
+        if (conflict.hasConflict) {
+            showConflictModal(conflict);
+            return;
+        }
+        
+        // No conflict - proceed with save
+        saveAllChangesForced();
+    }
+
+    function setInitialLastModifiedFromData() {
+        let latest = null;
+        teamData.forEach(p => {
+            if (p.lastModified) {
+                const d = new Date(p.lastModified);
+                if (!isNaN(d) && (!latest || d > latest)) latest = d;
+            }
+        });
+        if (!latest) latest = new Date();
+        const label = document.getElementById('lastModified');
+        label.textContent = "Last Modified: " + latest.toLocaleString();
+    }
+
+    function updateLastModified() {
+        const now = new Date();
+        document.getElementById('lastModified').textContent =
+            "Last Modified: " + now.toLocaleString();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        if (filteredData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="50" style="text-align:center;padding:20px;">No records found</td></tr>';
+            document.getElementById('showingCount').textContent = 0;
+            return;
+        }
+
+        filteredData.forEach((p, index) => {
+            const tr = document.createElement('tr');
+            const statusClass = 'status-' + (p.status || '').replace(/[\s-]/g, '');
+
+            let html = `<td class="sticky-col sticky-col-1">${p.sno}</td>
+                        <td class="sticky-col sticky-col-2"><strong>${p.id}</strong></td>
+                        <td class="sticky-col sticky-col-3"><strong>${p.name}</strong></td>
+                        <td><span class="status-badge ${statusClass}">${p.status || ''}</span></td>
+                        <td>${p.alignment || ''}</td>
+                        <td>${p.manager || ''}</td>
+                        <td>${p.role || ''}</td>
+                        <td><strong>${p.clientRole || ''}</strong></td>`;
+
+            if (currentView !== 'tools') {
+                domainSkills.forEach(s => {
+                    const val = p[s] ?? 0;
+                    const desc = skillLevelDescriptions[val] || '';
+                    html += `<td class="domain-col">
+                                <span class="skill-level level-${val}"
+                                      data-emp-id="${p.id}"
+                                      data-skill="${s}"
+                                      title="${desc}"
+                                      onclick="makeSkillEditable(this)">${val}</span>
+                            </td>`;
+                });
+            }
+            if (currentView !== 'domain') {
+                toolSkills.forEach(s => {
+                    const val = p[s] ?? 0;
+                    const desc = skillLevelDescriptions[val] || '';
+                    html += `<td class="tools-col">
+                                <span class="skill-level level-${val}"
+                                      data-emp-id="${p.id}"
+                                      data-skill="${s}"
+                                      title="${desc}"
+                                      onclick="makeSkillEditable(this)">${val}</span>
+                            </td>`;
+                });
+                html += `<td class="tools-col">-</td>`;
+            }
+
+            html += `<td>
+                        <div class="action-cell">
+                            <button class="icon-btn icon-edit" onclick="openEditModal('${p.id}')" aria-label="Edit">✏</button>
+                            <button class="icon-btn icon-delete" onclick="deleteUser('${p.id}')" aria-label="Delete">🗑</button>
+                        </div>
+                    </td>`;
+
+            tr.innerHTML = html;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('showingCount').textContent = filteredData.length;
+        document.getElementById('totalRecords').textContent = teamData.length;
+
+        updateStickyColumns();
+    }
+
+    function updateStickyColumns() {
+        const table = document.getElementById('skillTable');
+        if (!table || !table.tHead) return;
+
+        const checkboxTh = table.querySelector('th:nth-child(1)');
+        const snoTh      = table.querySelector('th:nth-child(2)');
+        const idTh       = table.querySelector('th:nth-child(3)');
+        const rows       = table.tBodies[0]?.rows || [];
+
+        if (!checkboxTh || !snoTh || !idTh) return;
+
+        const left1 = 0;
+        const left2 = left1 + checkboxTh.offsetWidth;
+        const left3 = left2 + snoTh.offsetWidth;
+
+        checkboxTh.style.left = left1 + 'px';
+        snoTh.style.left = left2 + 'px';
+        idTh.style.left = left3 + 'px';
+
+        Array.from(rows).forEach(row => {
+            const c0 = row.querySelector('td:nth-child(1)');
+            const c1 = row.querySelector('td:nth-child(2)');
+            const c2 = row.querySelector('td:nth-child(3)');
+            if (c0) c0.style.left = left1 + 'px';
+            if (c1) c1.style.left = left2 + 'px';
+            if (c2) c2.style.left = left3 + 'px';
+        });
+    }
+
+    function makeSkillEditable(el) {
+        const orig = el.textContent.trim();
+        const empId = el.dataset.empId;
+        const skill = el.dataset.skill;
+        const currentLevel = parseInt(orig) || 0;
+
+        // Prevent multiple edits on same cell
+        if (el.querySelector('select')) return;
+
+        // Create dropdown that appears below the cell
+        const select = document.createElement('select');
+        select.style.position = 'absolute';
+        select.style.top = '100%';  // Position BELOW the cell
+        select.style.left = '-50%';
+        select.style.zIndex = '10000';
+        select.style.width = '280px';
+        select.style.minWidth = '280px';
+        select.style.height = '180px';  // Show all 6 options
+        select.style.padding = '8px 12px';
+        select.style.borderRadius = '8px';
+        select.style.border = '2px solid #0071e3';
+        select.style.fontSize = '13px';
+        select.style.fontWeight = '500';
+        select.style.cursor = 'pointer';
+        select.style.backgroundColor = '#ffffff';
+        select.style.fontFamily = 'inherit';
+        select.style.outline = 'none';
+        select.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+        select.style.marginTop = '4px';
+        select.style.lineHeight = '1.6';
+        
+        for (let i = 0; i <= 5; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = `${i} - ${skillLevelDescriptions[i]}`;
+            if (i === currentLevel) option.selected = true;
+            select.appendChild(option);
+        }
+
+        // Make cell position relative so dropdown positions relative to it
+        el.style.position = 'relative';
+        el.appendChild(select);
+        
+        // Focus and open dropdown to show all options
+        setTimeout(() => {
+            select.focus();
+            select.size = 6; // Show all 6 options (0-5)
+        }, 0);
+
+        let hasChanged = false;
+
+        const saveChange = () => {
+            if (!hasChanged) {
+                select.remove();
+                return;
+            }
+            
+            const newLevel = parseInt(select.value);
+            const emp = teamData.find(e => e.id == empId);
+            
+            if (emp) {
+                emp[skill] = newLevel;
+                el.textContent = newLevel;
+                el.className = `skill-level level-${newLevel}`;
+                el.title = skillLevelDescriptions[newLevel];
+                
+                // Tier 2: Mark as unsaved changes
+                hasUnsavedChanges = true;
+                updateUnsavedIndicator();
+                
+                updateStats();
+                updateLastModified();
+                showToast(`✅ Updated ${skillLabels[skill]} to level ${newLevel}`, 'success');
+            }
+            select.remove();
+        };
+
+        const cancelEdit = () => {
+            select.remove();
+        };
+
+        // Detect change
+        select.addEventListener('change', (e) => {
+            hasChanged = true;
+            // Auto-save on change
+            saveChange();
+        });
+
+        // Save on blur
+        select.addEventListener('blur', () => {
+            if (select.parentNode === el) {
+                saveChange();
+            }
+        });
+
+        // Cancel on Escape
+        select.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                cancelEdit();
+            }
+        });
+    }
+
+    function populateFilters() {
+        const statuses = [...new Set(teamData.map(d => d.status))].filter(s => s).sort();
+        const roles    = [...new Set(teamData.map(d => d.role))].filter(r => r).sort();
+        const managers = [...new Set(teamData.map(d => d.manager))].filter(m => m).sort();
+
+        const fillSelect = (id, data, firstLabel) => {
+            const select = document.getElementById(id);
+            select.innerHTML = `<option value="">${firstLabel}</option>`;
+            data.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                select.appendChild(opt);
+            });
+        };
+        fillSelect('statusFilter', statuses, 'All');
+        fillSelect('roleFilter', roles, 'All');
+        fillSelect('managerFilter', managers, 'All');
+
+        const dFilter = document.getElementById('domainSkillFilter');
+        if (dFilter.options.length === 1) {
+            domainSkills.forEach(s => {
+                const o = document.createElement('option');
+                o.value = s;
+                o.textContent = skillLabels[s];
+                dFilter.appendChild(o);
+            });
+            const tFilter = document.getElementById('toolSkillFilter');
+            toolSkills.forEach(s => {
+                const o = document.createElement('option');
+                o.value = s;
+                o.textContent = skillLabels[s];
+                tFilter.appendChild(o);
+            });
+        }
+    }
+
+    function applyFilters() {
+        const term   = document.getElementById('searchInput').value.toLowerCase();
+        const stat   = document.getElementById('statusFilter').value;
+        const role   = document.getElementById('roleFilter').value;
+        const mgr    = document.getElementById('managerFilter').value;
+        const dSkill = document.getElementById('domainSkillFilter').value;
+        const tSkill = document.getElementById('toolSkillFilter').value;
+
+        filteredData = teamData.filter(p => {
+            const matchSearch = (p.name || '').toLowerCase().includes(term) || String(p.id).includes(term);
+            const matchStat   = !stat || p.status === stat;
+            const matchRole   = !role || p.role === role;
+            const matchMgr    = !mgr || p.manager === mgr;
+            const matchDS     = !dSkill || (p[dSkill] || 0) > 0;
+            const matchTS     = !tSkill || (p[tSkill] || 0) > 0;
+            return matchSearch && matchStat && matchRole && matchMgr && matchDS && matchTS;
+        });
+
+        renderTable();
+        updateStats();
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('roleFilter').value = '';
+        document.getElementById('managerFilter').value = '';
+        document.getElementById('domainSkillFilter').value = '';
+        document.getElementById('toolSkillFilter').value = '';
+        document.getElementById('selectAll').checked = false;
+        selectedRows.clear();
+        filteredData = [...teamData];
+        renderTable();
+        updateStats();
+        showToast('🔄 Filters reset', 'info');
+    }
+
+    function toggleView(view, evt) {
+        currentView = view;
+        document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+        if (evt && evt.target) evt.target.classList.add('active');
+
+        const dCols = document.querySelectorAll('.domain-col');
+        const tCols = document.querySelectorAll('.tools-col');
+
+        if (view === 'domain') {
+            dCols.forEach(c => c.style.display = '');
+            tCols.forEach(c => c.style.display = 'none');
+                document.getElementById('filterRow').classList.add('hidden-tools');
+                document.getElementById('filterRow').classList.remove('hidden-domain');
+        } else if (view === 'tools') {
+            dCols.forEach(c => c.style.display = 'none');
+            tCols.forEach(c => c.style.display = '');
+                document.getElementById('filterRow').classList.add('hidden-domain');
+                document.getElementById('filterRow').classList.remove('hidden-tools');
+        } else {
+            dCols.forEach(c => c.style.display = '');
+            tCols.forEach(c => c.style.display = '');
+                document.getElementById('filterRow').classList.remove('hidden-domain');
+                document.getElementById('filterRow').classList.remove('hidden-tools');
+        }
+    }
+
+    function updateStats() {
+        const resignedCount   = teamData.filter(p => p.status === 'Resigned').length;
+        const newJoineeCount  = teamData.filter(p => (p.newJoinee || '').toUpperCase() === 'Y').length;
+        const billablePeople  = teamData.filter(p => p.status === 'Billable');
+
+        document.getElementById('totalCount').textContent    = teamData.length;
+        document.getElementById('activeCount').textContent   = billablePeople.length;
+        document.getElementById('clientRoleCount').textContent =
+            billablePeople.filter(p => (p.clientRole || '').toLowerCase() === 'y').length;
+
+        document.getElementById('newJoineeCount').textContent = newJoineeCount;
+        document.getElementById('resignedCount').textContent  = resignedCount;
+
+        // Note: avgProficiency and skillsGap cards removed per redesign
+    }
+
+    function sortTable(col) {
+        if (sortColumn === col) {
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            sortColumn = col;
+            sortDirection = 'asc';
+        }
+
+        filteredData.sort((a, b) => {
+            const valA = a[col] ?? 0;
+            const valB = b[col] ?? 0;
+            if (valA === valB) return 0;
+            return sortDirection === 'asc' ? (valA > valB ? 1 : -1) : (valA < valB ? 1 : -1);
+        });
+
+        renderTable();
+    }
+
+    function deleteUser(id) {
+        if (confirm('Delete user? This will not delete from Google Sheets until you click Save Changes.')) {
+            teamData    = teamData.filter(p => p.id != id);
+            filteredData = filteredData.filter(p => p.id != id);
+            selectedRows.delete(id);
+            renderTable();
+            updateStats();
+            updateLastModified();
+            showToast('🗑️ Employee deleted', 'info');
+        }
+    }
+
+    function populateModalDropdown(elementId, dataKey, currentValue) {
+        const select = document.getElementById(elementId);
+        select.innerHTML = '';
+        const uniqueValues = [...new Set(teamData.map(item => item[dataKey]))].filter(x => x).sort();
+        if (isAddingNew) {
+            const empty = document.createElement('option');
+            empty.value = '';
+            empty.textContent = '-- Select --';
+            select.appendChild(empty);
+        }
+        uniqueValues.forEach(val => {
+            const option = document.createElement('option');
+            option.value = val;
+            option.textContent = val;
+            if (val === currentValue) option.selected = true;
+            select.appendChild(option);
+        });
+    }
+
+    function openEditModal(employeeId) {
+        isAddingNew = false;
+        currentEditingId = employeeId;
+        document.querySelector('.modal-header h2').textContent = "✏️ Edit Employee Details";
+
+        const person = teamData.find(p => p.id == employeeId);
+        if (person) {
+            document.getElementById('editName').value = person.name || '';
+            document.getElementById('editId').value   = person.id || '';
+            document.getElementById('editId').disabled = true;
+            document.getElementById('editStatus').value = person.status || 'Billable';
+            document.getElementById('editClientRole').value =
+                (person.clientRole || 'N').toUpperCase() === 'Y' ? 'Y' : 'N';
+            document.getElementById('editNewJoinee').value =
+                (person.newJoinee || 'N').toUpperCase() === 'Y' ? 'Y' : 'N';
+
+            populateModalDropdown('editAlignment', 'alignment', person.alignment);
+            populateModalDropdown('editManager',   'manager',   person.manager);
+            populateModalDropdown('editRole',      'role',      person.role);
+
+            document.getElementById('editModal').style.display = 'block';
+        }
+    }
+
+    function openAddModal() {
+        isAddingNew = true;
+        currentEditingId = null;
+        document.querySelector('.modal-header h2').textContent = "➕ Add New Team Member";
+
+        document.getElementById('editName').value = '';
+        document.getElementById('editId').value = '';
+        document.getElementById('editId').disabled = false;
+        document.getElementById('editStatus').value = 'Billable';
+        document.getElementById('editClientRole').value = 'N';
+        document.getElementById('editNewJoinee').value = 'N';
+
+        populateModalDropdown('editAlignment', 'alignment', null);
+        populateModalDropdown('editManager',   'manager',   null);
+        populateModalDropdown('editRole',      'role',      null);
+
+        document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+        currentEditingId = null;
+    }
+
+        function openBulkAddModal() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    processBulkAddCSV(event.target.result);
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function processBulkAddCSV(csvContent) {
+            const lines = csvContent.trim().split('\n').filter(line => line.trim());
+            let addedCount = 0;
+            let skippedCount = 0;
+            const errors = [];
+        
+            lines.forEach((line, idx) => {
+                const parts = line.split(',').map(p => p.trim());
+                if (parts.length < 2) {
+                    errors.push(`Line ${idx + 1}: Invalid format`);
+                    return;
+                }
+            
+                const [id, name, status, role, manager, alignment] = parts;
+            
+                if (!id || !name) {
+                    errors.push(`Line ${idx + 1}: ID and Name required`);
+                    return;
+                }
+            
+                if (teamData.some(p => p.id === id)) {
+                    errors.push(`Line ${idx + 1}: Employee ${id} already exists`);
+                    skippedCount++;
+                    return;
+                }
+            
+                const newPerson = {
+                    sno: teamData.length + 1,
+                    id,
+                    name,
+                    status: status || 'Billable',
+                    alignment: alignment || 'TBD',
+                    manager: manager || 'TBD',
+                    role: role || 'TBD',
+                    clientRole: 'N',
+                    newJoinee: 'N',
+                    ...domainSkills.reduce((acc, s) => ({...acc, [s]: 0}), {}),
+                    ...toolSkills.reduce((acc, s) => ({...acc, [s]: 0}), {})
+                };
+            
+                teamData.push(newPerson);
+                addedCount++;
+            });
+        
+            if (addedCount > 0) {
+                // Tier 2: Mark as unsaved changes
+                hasUnsavedChanges = true;
+                updateUnsavedIndicator();
+                
+                filteredData = [...teamData];
+                applyFilters();
+                updateStats();
+                updateLastModified();
+                renderTable();
+                showToast(`✅ Added ${addedCount} employee${addedCount !== 1 ? 's' : ''}`, 'success');
+            }
+        
+            if (errors.length > 0) {
+                showToast(`⚠️ ${errors.length} error${errors.length !== 1 ? 's' : ''} - check console`, 'error');
+                console.log('Bulk add errors:', errors);
+            }
+        }
+
+    function saveEditChanges() {
+        const name      = document.getElementById('editName').value.trim();
+        const id        = document.getElementById('editId').value.trim();
+        const status    = document.getElementById('editStatus').value;
+        const alignment = document.getElementById('editAlignment').value;
+        const manager   = document.getElementById('editManager').value;
+        const role      = document.getElementById('editRole').value;
+        const clientRole = document.getElementById('editClientRole').value;
+        const newJoinee  = document.getElementById('editNewJoinee').value;
+
+        if (!name || !id) {
+            showToast('⚠️ Name and ID are required!', 'error');
+            return;
+        }
+
+        if (isAddingNew) {
+            if (teamData.some(p => p.id == id)) {
+                showToast('❌ This Employee ID already exists!', 'error');
+                return;
+            }
+            const newPerson = {
+                sno: teamData.length + 1,
+                id, name, status,
+                alignment: alignment || "TBD",
+                manager:   manager   || "TBD",
+                role:      role      || "TBD",
+                clientRole,
+                newJoinee,
+                ...domainSkills.reduce((acc, s) => ({...acc, [s]: 0}), {}),
+                ...toolSkills.reduce((acc, s) => ({...acc, [s]: 0}), {})
+            };
+            teamData.push(newPerson);
+            // Tier 2: Mark as unsaved changes
+            hasUnsavedChanges = true;
+            updateUnsavedIndicator();
+            showToast(`✅ Added ${name}. Don't forget to Save Changes!`, 'success');
+        } else {
+            const idx = teamData.findIndex(p => p.id == currentEditingId);
+            if (idx !== -1) {
+                teamData[idx].name       = name;
+                teamData[idx].status     = status;
+                teamData[idx].clientRole = clientRole;
+                teamData[idx].newJoinee  = newJoinee;
+                teamData[idx].alignment  = alignment;
+                teamData[idx].manager    = manager;
+                teamData[idx].role       = role;
+                // Tier 2: Mark as unsaved changes
+                hasUnsavedChanges = true;
+                updateUnsavedIndicator();
+                showToast('✅ Details updated locally.', 'success');
+            }
+        }
+
+        closeEditModal();
+        filteredData = [...teamData];
+        applyFilters();
+        updateStats();
+        updateLastModified();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
